@@ -1,1 +1,32 @@
+name: Build Dummy IPK
 
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Create output directory
+        run: mkdir -p output
+
+      - name: Build with OpenWrt SDK
+        uses: openwrt/gh-action-sdk@v7
+        env:
+          ARCH: aarch64_cortex-a53-openwrt-21.02
+          PACKAGES: iptables-mod-socket
+          FEEDNAME: packages_ci
+          V: s
+          ARTIFACTS_DIR: ${{ github.workspace }}/output
+
+      - name: List output
+        run: ls -laR output/
+
+      - name: Upload IPK
+        uses: actions/upload-artifact@v5
+        with:
+          name: dummy-ipk
+          path: output/**/*.ipk
+          if-no-files-found: error
